@@ -37,6 +37,7 @@ pfm_flags = 0x2
 
 Generate(build + "3270-Regular.otf", "", otf_flags)
 Generate(build + "3270-Regular.ttf")
+Save(build + "regular-source.sfd")
 Generate(build + "3270-Regular.pfm", "", pfm_flags)
 Generate(build + "3270-Regular.woff")
 Generate(build + "3270-Regular.svg")

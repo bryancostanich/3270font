@@ -36,6 +36,7 @@ all: font sample ## Generates the TrueType, OpenType, Type-1, WebFont files and 
 font: 3270_HQ.sfd fonts-3270.metainfo.xml ## Generates the font files from the SFD
 	@$(MKDIR_P) ${BUILD_DIR}
 	@./generate_derived.pe 2> /dev/null >&2
+	@fontforge -lang=py -script generate_bold.py
 	@cp fonts-3270.metainfo.xml ${BUILD_DIR}
 
 sample: font build/3270_sample.gif
@@ -75,17 +76,20 @@ install: font ## Copies the generated OTF fonts into the system-appropriate fold
 	@install -d $(DESTFOLDER)
 	@install ${BUILD_DIR}/3270Condensed-Regular.ttf \
 		${BUILD_DIR}/3270-Regular.ttf \
+		$(BUILD_DIR)/3270-Bold.ttf \
 		${BUILD_DIR}/3270SemiCondensed-Regular.ttf $(DESTFOLDER)
 
 uninstall: ## Uninstalls the generated fonts
 	@$(RM) $(DESTFOLDER)/3270Condensed-Regular.ttf \
 		$(DESTFOLDER)/3270-Regular.ttf \
+		$(DESTFOLDER)/3270-Bold.ttf \
 		$(DESTFOLDER)/3270SemiCondensed-Regular.ttf
 
 zip: font ## Creates the ZIP archive to be sent to S3 (the 'binary build')
 	@zip -j ${BUILD_DIR}/3270_fonts_$(shell \
 		git rev-parse --short HEAD).zip \
 		${BUILD_DIR}/3270-Regular.* \
+		${BUILD_DIR}/3270-Bold.* \
 		${BUILD_DIR}/3270SemiCondensed-Regular.* \
 		${BUILD_DIR}/3270Condensed-Regular.* \
 		LICENSE.txt \
@@ -105,6 +109,7 @@ ttftest: font ## Runs the minimal tests and verifies the ZIP file mentioned in t
 # 34 Bad 'CFF ' table
 # 98 Self-intersecting glyph (issue #2) when FontForge is able to correct this
 	fontlint ${BUILD_DIR}/3270-Regular.ttf
+	fontlint ${BUILD_DIR}/3270-Bold.ttf
 	fontlint -w 2 -w 98 ${BUILD_DIR}/3270Condensed-Regular.ttf
 	fontlint -w 2 -w 5 ${BUILD_DIR}/3270SemiCondensed-Regular.ttf
 
